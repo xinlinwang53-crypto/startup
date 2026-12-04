@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: statustag
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build && npm ci --prefix service --omit=dev && mkdir -p service/public && cp -R dist/. service/public/
+    startCommand: cd service && node index.js
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: MONGODB_URI
+        sync: false

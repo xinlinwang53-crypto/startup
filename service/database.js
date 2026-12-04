@@ -1,7 +1,11 @@
 const { MongoClient } = require('mongodb');
-const config = require('./dbConfig.json');
-
-const url = `mongodb+srv://${config.userName}:${config.password}@${config.hostname}`;
+// Hosted deployments use a secret environment variable. Keep the existing
+// configuration file as a fallback for local development and the AWS server.
+let url = process.env.MONGODB_URI;
+if (!url) {
+    const config = require('./dbConfig.json');
+    url = `mongodb+srv://${encodeURIComponent(config.userName)}:${encodeURIComponent(config.password)}@${config.hostname}`;
+}
 const client = new MongoClient(url);
 const db = client.db('startup');
 
@@ -14,7 +18,7 @@ const statusCollection = db.collection('status');
         await db.command({ ping: 1 });
         console.log(`Connect to database`);
     } catch (ex) {
-        console.log(`Unable to connect to database with ${url} because ${ex.message}`);
+        console.error('Unable to connect to MongoDB. Check credentials and network access.');
         process.exit(1);
     }
 })();
